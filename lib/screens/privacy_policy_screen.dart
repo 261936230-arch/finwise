@@ -22,7 +22,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _policySection(title: 'Introduction', bodyText: 'FinWise ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application.', heading: heading, bodyStyle: body),
+              _policySection(title: 'Introduction', bodyText: 'FinWise ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application. Developed by Rehman Ibrahim , Laraib Malik.', heading: heading, bodyStyle: body),
               const SizedBox(height: 12),
               _policySection(title: 'Information We Collect', bodyText: 'We collect information that you provide directly when you use the app (for example, profile information), as well as certain device and usage information. We do not sell your personal information to third parties.', heading: heading, bodyStyle: body),
               const SizedBox(height: 12),
@@ -34,7 +34,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               const SizedBox(height: 12),
               _policySection(title: 'Your Choices', bodyText: 'You can manage app preferences, notifications, and delete local data via the settings screen. If you delete your account, local data and preferences will be cleared.', heading: heading, bodyStyle: body),
               const SizedBox(height: 12),
-              _policySection(title: 'Contact Us', bodyText: 'If you have questions about this policy, contact us at support@finwise.co.pk', heading: heading, bodyStyle: body),
+              _policySection(title: 'Contact Us', bodyText: 'If you have questions about this policy, contact us at support@finwise.co.pk. Developed by Rehman Ibrahim , Laraib Malik.', heading: heading, bodyStyle: body),
 
               const SizedBox(height: 24),
               Center(

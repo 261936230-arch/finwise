@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase local/project config
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# Local environment files
+.env
+.env.*
+
+# Optional local editor settings
+.vscode/settings.json

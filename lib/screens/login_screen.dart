@@ -284,6 +284,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(color: AppColors.primaryColor),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  const Center(
+                    child: Text(
+                      'Developed by Rehman Ibrahim, Laraib Malik',
+                      style: TextStyle(
+                        color: Color.fromRGBO(255, 255, 255, 0.2),
+                        fontSize: 9,
+                        fontWeight: FontWeight.w100,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ],
               ),
             ),

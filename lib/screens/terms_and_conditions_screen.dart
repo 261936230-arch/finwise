@@ -25,7 +25,7 @@ class TermsAndConditionsScreen extends StatelessWidget {
               _termsSection(
                 title: 'Acceptance of Terms',
                 bodyText:
-                    'By using FinWise (the "App"), you agree to be bound by these Terms & Conditions. If you do not agree, please do not use the App.',
+                    'By using FinWise (the "App"), you agree to be bound by these Terms & Conditions. If you do not agree, please do not use the App. Developed by Rehman Ibrahim , Laraib Malik.',
                 heading: heading,
                 bodyStyle: body,
               ),
@@ -65,7 +65,7 @@ class TermsAndConditionsScreen extends StatelessWidget {
               _termsSection(
                 title: 'Changes to Terms',
                 bodyText:
-                    'We may update these Terms from time to time. We will notify users of material changes through the App or other reasonable means.',
+                    'We may update these Terms from time to time. We will notify users of material changes through the App or other reasonable means. Developed by Rehman Ibrahim , Laraib Malik.',
                 heading: heading,
                 bodyStyle: body,
               ),
