@@ -1,7 +1,32 @@
 import 'package:flutter/material.dart';
 
+import '../services/analytics/analytics_service.dart';
+import '../services/auth/auth_service.dart';
+import '../services/firestore/firestore_service.dart';
+import '../services/notifications/notification_service.dart';
+import '../theme.dart';
+import 'login_screen.dart';
+
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  const SignUpScreen({
+    super.key,
+    this.registerCallback,
+    this.authService,
+    this.firestoreService,
+    this.analyticsService,
+    this.notificationService,
+  });
+
+  final Future<void> Function(
+    BuildContext context,
+    String email,
+    String password,
+    Map<String, dynamic> extraProfileData,
+  )? registerCallback;
+  final AuthService? authService;
+  final FirestoreService? firestoreService;
+  final AnalyticsService? analyticsService;
+  final NotificationService? notificationService;
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -164,8 +189,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     width: double.infinity,
                     height: 56,
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3498DB),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -198,14 +223,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     children: [
                       Text(
                         "Already have an account? ",
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                        style: TextStyle(color: Colors.white.withOpacity(0.7)),
                       ),
                       GestureDetector(
-                        onTap: () => Navigator.pop(context),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const LoginScreen()),
+                        ),
                         child: const Text(
-                          "Sign In",
-                          style: TextStyle(
-                            color: Color(0xFF3498DB),
+                  "Sign In",
+                  style: TextStyle(
+                    color: AppColors.primaryColor,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -250,15 +278,55 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // Simulate network delay
-      await Future.delayed(const Duration(seconds: 2));
+      // If a test-provided callback exists, use it to avoid real Firebase work.
+      if (widget.registerCallback != null) {
+        await widget.registerCallback!(
+          context,
+          _emailController.text.trim(),
+          _passwordController.text,
+          {
+            'phone': _phoneController.text.trim(),
+            'country': _selectedCountry,
+            'currency': _selectedCurrency,
+            'monthlyLimit': double.tryParse(_expenditureLimitController.text.replaceAll(',', '')) ?? 0,
+            'monthStart': _monthStartController.text.trim(),
+          },
+        );
+        if (mounted) {
+          return;
+        }
+      }
 
-      // TODO: Implement actual registration logic here
-      debugPrint("Registering ${_emailController.text}");
+      final auth = widget.authService ?? AuthService();
+      final firestore = widget.firestoreService ?? FirestoreService();
+      final analytics = widget.analyticsService ?? AnalyticsService();
+      final notifications = widget.notificationService ?? NotificationService();
 
+      final credential = await auth.signUpWithEmail(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        name: _emailController.text.split('@').first,
+        extraProfileData: {
+          'phone': _phoneController.text.trim(),
+          'country': _selectedCountry,
+          'currency': _selectedCurrency,
+          'monthlyLimit': double.tryParse(_expenditureLimitController.text.replaceAll(',', '')) ?? 0,
+          'monthStart': _monthStartController.text.trim(),
+        },
+      );
+      await analytics.logAuthEvent('user_registered');
+      final limit = double.tryParse(_expenditureLimitController.text.replaceAll(',', ''));
+      if (credential.user != null && limit != null) {
+        await firestore.setBudgetLimit(credential.user!.uid, limit);
+      }
+      await notifications.scheduleDailyReminder();
       if (mounted) {
-        // Navigate to dashboard or next screen
-        Navigator.pushReplacementNamed(context, '/dashboard');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Account created. You are now logged in.')),
+        );
+        // AuthGate will automatically navigate to MainNavigationScreen
+        // Pop back to root so AuthGate takes over
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } catch (e) {
       if (mounted) {
@@ -323,9 +391,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
           ),
-          focusedBorder: OutlineInputBorder(
+            focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF3498DB), width: 1),
+            borderSide: const BorderSide(color: Color(0xFF00C853), width: 1),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -353,6 +421,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<T>(
         initialValue: initialValue,
+        isExpanded: true,
         dropdownColor: const Color(0xFF1C1C1E),
         style: style,
         decoration: InputDecoration(
@@ -369,9 +438,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
           ),
-          focusedBorder: OutlineInputBorder(
+            focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF3498DB), width: 1),
+            borderSide: const BorderSide(color: Color(0xFF00C853), width: 1),
           ),
         ),
         items: items
